@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SwiftBook — Train & Flight Tickets</title>
+    <meta name="description"
+        content="Modern, responsive ticket booking website for trains and airplanes with seat selection, booking summary, and payment mockup." />
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header>
+        <div class="container nav">
+            <div class="brand">
+                <div class="logo" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M4 16h16M7 12h10M10 8h4" stroke="#0b1020" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                </div>
+                <span>🚂 Book Your Journey ✈</span>
+                <span class="pill" title="Demo Project">Demo</span>
+            </div>
+            <div class="nav-actions">
+                <div class="mode-toggle" role="tablist" aria-label="Mode">
+                    <button id="mode-train" class="active" role="tab" aria-selected="true">Train</button>
+                    <button id="mode-flight" role="tab" aria-selected="false">Flight</button>
+                </div>
+                <div class="chip">100% Client‑side • iOS & Android friendly</div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Steps indicator -->
+        <div class="steps" id="steps">
+            <div class="step active" data-step="search">1 · Search</div>
+            <div class="step" data-step="results">2 · Results</div>
+            <div class="step" data-step="seats">3 · Seats</div>
+            <div class="step" data-step="summary">4 · Summary</div>
+            <div class="step" data-step="payment">5 · Payment</div>
+            <div class="step" data-step="done">6 · Done</div>
+        </div>
+
+        <!-- HERO / SEARCH -->
+        <section class="hero" id="view-search" role="region" aria-labelledby="search-title">
+            <h1 class="title" id="search-title">Book your next journey</h1>
+            <p class="subtitle">Fast, modern booking for trains and flights. Secure, clean UI. Demo data only.</p>
+
+            <div class="search-card">
+                <form id="searchForm" aria-label="Search tickets">
+                    <div class="form-grid">
+                        <div>
+                            <label for="from">From</label>
+                            <input id="from" name="from" placeholder="City or station/airport" required />
+                        </div>
+                        <div>
+                            <label for="to">To</label>
+                            <input id="to" name="to" placeholder="City or station/airport" required />
+                        </div>
+                        <div>
+                            <label for="date">Date</label>
+                            <input id="date" name="date" type="date" required />
+                        </div>
+                        <div>
+                            <label for="passengers">Passengers</label>
+                            <select id="passengers" name="passengers">
+                                <option>1</option>
+                                <option>2</option>
+                                <option>3</option>
+                                <option>4</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="class">Class</label>
+                            <select id="class" name="class">
+                                <option value="economy">Economy</option>
+                                <option value="premium">Premium</option>
+                                <option value="business">Business</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>&nbsp;</label>
+                            <button class="btn" type="submit">Search</button>
+                        </div>
+                    </div>
+                    <div class="form-row mt-2">
+                        <div>
+                            <label for="tripType">Trip type</label>
+                            <select id="tripType" name="tripType">
+                                <option value="oneway">One‑way</option>
+                                <option value="return" disabled>Return (demo)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="filters">Filters</label>
+                            <select id="filters">
+                                <option value="best">Best</option>
+                                <option value="fastest">Fastest</option>
+                                <option value="cheapest">Cheapest</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="currency">Currency</label>
+                            <select id="currency">
+                                <option value="INR">INR ₹</option>
+                                <option value="USD">USD $</option>
+                                <option value="EUR">EUR €</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="mt-3 row">
+                <span class="pill">No login required</span>
+                <span class="pill">Accessible labels</span>
+                <span class="pill">Seat selection included</span>
+                <span class="pill">Payment mockup</span>
+            </div>
+        </section>
+
+        <!-- RESULTS -->
+        <section id="view-results" class="section hide" aria-labelledby="results-title">
+            <h2 class="title" id="results-title">Available options</h2>
+            <p class="subtitle" id="results-sub">Select a departure to continue.</p>
+            <div id="resultsList" class="list" role="list"></div>
+            <div class="mt-3 row right">
+                <button class="btn secondary" id="backToSearch">Back</button>
+            </div>
+        </section>
+
+        <!-- SEAT SELECTION -->
+        <section id="view-seats" class="section hide" aria-labelledby="seat-title">
+            <h2 class="title" id="seat-title">Choose your seats</h2>
+            <p class="subtitle" id="seat-sub">Pick up to <span id="seatMax"></span> seats. Selected: <strong
+                    id="seatCount">0</strong></p>
+            <div class="seat-wrap">
+                <div class="card">
+                    <div class="legend">
+                        <div class="row"><span class="box" style="background:rgba(255,255,255,.08)"></span><span
+                                class="muted">Available</span></div>
+                        <div class="row"><span class="box"
+                                style="background:linear-gradient(135deg, rgba(106,141,255,.6), rgba(77,226,193,.6))"></span><span
+                                class="muted">Selected</span></div>
+                        <div class="row"><span class="box" style="background:rgba(255,107,107,.4)"></span><span
+                                class="muted">Booked</span></div>
+                    </div>
+                    <div class="mt-2" id="seatMeta" class="muted"></div>
+                </div>
+                <div class="card">
+                    <div id="seatGrid" class="seat-grid" role="grid" aria-label="Seat map"></div>
+                </div>
+                <div class="row right">
+                    <button class="btn secondary" id="backToResults">Back</button>
+                    <button class="btn" id="toSummary" disabled>Continue</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SUMMARY -->
+        <section id="view-summary" class="section hide" aria-labelledby="summary-title">
+            <h2 class="title" id="summary-title">Booking summary</h2>
+            <p class="subtitle">Review your details before payment.</p>
+            <div class="summary">
+                <div class="card">
+                    <h3>Trip details</h3>
+                    <div id="summaryDetails" class="mt-2"></div>
+                </div>
+                <div class="card">
+                    <h3>Price breakdown</h3>
+                    <div id="priceDetails" class="mt-2"></div>
+                    <div class="row mt-2">
+                        <div class="space"></div>
+                        <button class="btn" id="toPayment">Proceed to payment</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAYMENT -->
+        <section id="view-payment" class="section hide" aria-labelledby="payment-title">
+            <h2 class="title" id="payment-title">Payment</h2>
+            <p class="subtitle">Secure mock gateway. No real charges.</p>
+            <div class="card">
+                <div class="tabs" role="tablist">
+                    <button class="tab active" data-paytab="card" role="tab" aria-selected="true">Card</button>
+                    <button class="tab" data-paytab="upi" role="tab" aria-selected="false">UPI</button>
+                    <button class="tab" data-paytab="net" role="tab" aria-selected="false">Netbanking</button>
+                </div>
+                <form id="paymentForm" class="mt-2">
+                    <div data-paypanel="card">
+                        <label for="cardName">Name on card</label>
+                        <input id="cardName" placeholder="e.g., Anshu Tyagi" required />
+                        <div class="form-row">
+                            <div>
+                                <label for="cardNumber">Card number</label>
+                                <input id="cardNumber" inputmode="numeric" maxlength="19"
+                                    placeholder="1234 5678 9012 3456" required />
+                            </div>
+                            <div>
+                                <label for="cardExpiry">Expiry</label>
+                                <input id="cardExpiry" placeholder="MM/YY" maxlength="5" required />
+                            </div>
+                            <div>
+                                <label for="cardCVV">CVV</label>
+                                <input id="cardCVV" type="password" inputmode="numeric" maxlength="4" placeholder="***"
+                                    required />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="hide" data-paypanel="upi">
+                        <label for="upiId">UPI ID</label>
+                        <input id="upiId" placeholder="name@bank" />
+                    </div>
+                    <div class="hide" data-paypanel="net">
+                        <label for="bank">Select bank</label>
+                        <select id="bank">
+                            <option>HDFC Bank</option>
+                            <option>ICICI Bank</option>
+                            <option>State Bank of India</option>
+                            <option>Axis Bank</option>
+                        </select>
+                    </div>
+                    <div class="row mt-3 right">
+                        <button type="button" class="btn secondary" id="backToSummary">Back</button>
+                        <button class="btn" type="submit">Pay now</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- DONE -->
+        <section id="view-done" class="section hide" aria-labelledby="done-title">
+            <h2 class="title" id="done-title">Booking confirmed 🎉</h2>
+            <div class="card">
+                <p class="muted">Your reference: <strong id="ref"></strong></p>
+                <p class="muted">We sent a mock e‑ticket to your (imaginary) email.</p>
+                <div class="mt-2 row">
+                    <button class="btn" id="newSearch">Book another</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- INFO / FAQ -->
+        <section class="section">
+            <div class="card">
+                <h3>About this project</h3>
+                <p class="muted">This is a fully client‑side demo showcasing a modern booking flow for trains and
+                    flights: search → results → seat selection → summary → payment (mock) → confirmation. It includes
+                    accessibility labels, responsive layout for Android & iOS, and clean UI patterns (glassmorphism,
+                    gradients, rounded corners).</p>
+                <div class="mt-2">
+                    <ul>
+                        <li>Modes: Train & Flight (toggle top‑right)</li>
+                        <li>Seat maps adapt to mode and class</li>
+                        <li>Price auto‑calculates with taxes & fees</li>
+                        <li>Currency switcher (symbol only)</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            © <span id="year"></span> SwiftBook · All rights are reserved.
+        </footer>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
